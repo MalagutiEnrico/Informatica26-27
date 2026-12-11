@@ -1,17 +1,4 @@
---  FILE CONTENENTE IL DDL DEL NOSTRO CASO STUDIO
---  CONTIENE LO SCHEMA LOGICO E IL CODICE SQL
-
---  Categorie(_Tipo_, Descrizione)
---  ModelliVeicoli(_CasaCostruttrice_, _Nome_, _Anno_)
---  Clienti(_Codice_, Tipo, CodiceFiscale, PartitaIva, Indirizzo, Telefono, Mail, Sconto)
---  Fatture(_Numero_, _Anno_, FK_Cliente)
---  Articoli(_CodiceInterno_, Codice OE, Descrizione, Marca, Prezzo, Quantità, ScortaMinima, Scaffale, Email, FK_CategoriaVeicolo)
---  Comprende(_FK_Articolo_, _FK_Fattura_, Quantità, Prezzo)
---  Associa(_FK_Articolo_, _FK_ModelloVeicolo_)
---  Fornitori(_PartitaIva_, RagioneSociale, Indirizzo, Telefono, Email)
---  Rifornisce(_FK_Fornitore_, _FK_Articolo_, Prezzo, Tempo)
---  Ordini(_Numero_, DataEmmissione, Stato, FK_Fornitore)
---  Contiene(_FK_Ordine_, _FK_Articolo_, Quantità, Prezzo)
+CREATE DATABASE CS05_P73;
 
 CREATE TABLE Categorie(
     Tipo        VARCHAR(30)     PRIMARY KEY,
@@ -33,17 +20,17 @@ CREATE TABLE Clienti(
     Indirizzo           VARCHAR(30)     NOT NULL,
     Telefono            VARCHAR(15)     NOT NULL UNIQUE,
     Mail                VARCHAR(100)    NOT NULL UNIQUE,
-    ScontoPercentuale   TINYINT         CHECK(ScontoPercentuale>=0 && ScontoPercentuale<=100)
+    ScontoPercentuale   TINYINT         CHECK(ScontoPercentuale >= 0 AND ScontoPercentuale <= 100)
 );
 
 CREATE TABLE Fatture(
     Numero          INT UNSIGNED AUTO_INCREMENT NOT NULL,
     Anno            YEAR                        NOT NULL,
-    DataOra         DateTime                    NOT NULL,
+    DataOra         DATETIME                    NOT NULL,
     CodiceCliente   INT UNSIGNED                NOT NULL,
 
     PRIMARY KEY(Numero, Anno),
-    FOREIGN KEY CodiceCliente REFERENCES Clienti(Codice)
+    FOREIGN KEY (CodiceCliente) REFERENCES Clienti(Codice)
 );
 
 CREATE TABLE Articoli(
@@ -59,23 +46,24 @@ CREATE TABLE Articoli(
 );
 
 CREATE TABLE Comprende(
-    Articolo    INT                 NOT NULL,
-    Fattura     INT                 NOT NULL,
-    Quantita    SMALLINT UNSIGNED   NOT NULL,
-    Prezzo      DECIMAL(7, 2)       CHECK(Prezzo >= 0),
+    Articolo        INT UNSIGNED        NOT NULL,
+    Fattura         INT UNSIGNED        NOT NULL,
+    AnnoFattura     YEAR                NOT NULL,
+    Quantita        SMALLINT UNSIGNED   NOT NULL,
+    Prezzo          DECIMAL(7, 2)       CHECK(Prezzo >= 0),
 
-    PRIMARY KEY(Articolo, Fattura),
-    FOREIGN KEY Articolo REFERENCES Articoli(CodiceInterno),
-    FOREIGN KEY Fattura REFERENCES Fatture(Numero)
+    PRIMARY KEY(Articolo, Fattura, AnnoFattura),
+    FOREIGN KEY (Articolo) REFERENCES Articoli(CodiceInterno),
+    FOREIGN KEY (Fattura, AnnoFattura) REFERENCES Fatture(Numero, Anno)
 );
 
 CREATE TABLE Associa(
-    Articolo        INT NOT NULL,
-    ModelloVeicolo  INT NOT NULL,
+    Articolo        INT UNSIGNED NOT NULL,
+    ModelloVeicolo  INT UNSIGNED NOT NULL,
 
     PRIMARY KEY(Articolo, ModelloVeicolo),
-    FOREIGN KEY Articolo REFERENCES Articoli(CodiceInterno),
-    FOREIGN KEY ModelloVeicolo REFERENCES ModelliVeicoli(Codice)
+    FOREIGN KEY (Articolo) REFERENCES Articoli(CodiceInterno),
+    FOREIGN KEY (ModelloVeicolo) REFERENCES ModelliVeicoli(Codice)
 );
 
 CREATE TABLE Fornitori(
@@ -88,31 +76,31 @@ CREATE TABLE Fornitori(
 
 CREATE TABLE Rifornisce(
     Fornitore   VARCHAR(20)     NOT NULL,
-    Articolo    INT             NOT NULL,
+    Articolo    INT UNSIGNED    NOT NULL,
     Prezzo      DECIMAL(7, 2)   NOT NULL CHECK(Prezzo >= 0),
     Tempo       DATE            NOT NULL,
 
     PRIMARY KEY(Fornitore, Articolo),
-    FOREIGN KEY Fornitore REFERENCES Fornitori(PartitaIva),
-    FOREIGN KEY Articolo REFERENCES Articoli(CodiceInterno)
+    FOREIGN KEY (Fornitore) REFERENCES Fornitori(PartitaIva),
+    FOREIGN KEY (Articolo) REFERENCES Articoli(CodiceInterno)
 );
 
 CREATE TABLE Ordini(
     Numero          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    DataEmmissione  DATE                                        NOT NULL,
+    DataEmissione   DATE                                        NOT NULL,
     Stato           ENUM('Emesso', 'Consegnato')                DEFAULT 'Emesso',
     Fornitore       VARCHAR(20)                                 NOT NULL,
 
-    FOREIGN KEY Fornitore REFERENCES Fornitori(PartitaIva)
+    FOREIGN KEY (Fornitore) REFERENCES Fornitori(PartitaIva)
 );
 
 CREATE TABLE Contiene(
-    Ordine      INT             NOT NULL,
-    Articolo    INT             NOT NULL,
+    Ordine      INT UNSIGNED    NOT NULL,
+    Articolo    INT UNSIGNED    NOT NULL,
     Quantita    SMALLINT        NOT NULL,
-    Prezzo      DECIMAL(7, 2)   NOT NULL CHECK(Prezzo >= 0)
+    Prezzo      DECIMAL(7, 2)   NOT NULL CHECK(Prezzo >= 0),
 
     PRIMARY KEY(Ordine, Articolo),
-    FOREIGN KEY Ordine REFERENCES Ordini(Numero),
-    FOREIGN KEY Articolo REFERENCES Articoli(CodiceInterno)
+    FOREIGN KEY (Ordine) REFERENCES Ordini(Numero),
+    FOREIGN KEY (Articolo) REFERENCES Articoli(CodiceInterno)
 );
