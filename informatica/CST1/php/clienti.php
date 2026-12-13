@@ -1,11 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="it">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Gestione Magazzino</title>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
-    </head>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">    </head>
     <body>
         <?php
             $scelta;
@@ -17,12 +16,12 @@
 
             switch($scelta){
                 case "visualizzaClienti":
-                    $db = new mysqli("localhost", "root", "root", "clienti");
+                    $db = new mysqli("localhost", "root", "", "cs05_p73");
 
                     $query = "SELECT * FROM clienti";
                     $risultato = $db->query($query);
 
-                    if($risultato->num_rows() > 0){
+                    if($risultato->num_rows > 0){
                         echo('
                             <table class="table table-striped">
                             <thead><tr>
@@ -34,19 +33,22 @@
                             <th scope="col">Telefono</th>
                             <th scope="col">Mail</th>
                             <th scope="col">Sconto Percentuale</th>
+                            <th scope="col">Azioni</th>
                             </thead><tbody>
                         ');
-                        while($record = $risultato->fetch()){
+                        while($record = $risultato->fetch_assoc()){
                             echo('
-                            <tr scope="row">'.risultato['Codice'].'</tr>
-                            <tr scope="row">'.risultato['Tipo'].'</tr>
-                            <tr scope="row">'.risultato['CodiceFiscale'].'</tr>
-                            <tr scope="row">'.risultato['PartitaIva'].'</tr>
-                            <tr scope="row">'.risultato['Indirizzo'].'</tr>
-                            <tr scope="row">'.risultato['Telefono'].'</tr>
-                            <tr scope="row">'.risultato['Mail'].'</tr>
-                            <tr scope="row">'.risultato['ScontoPercentuale'].'</tr>
-                            ');
+                            <tr>
+                            <td scope="row">'.$record['Codice'].'</td>
+                            <td scope="row">'.$record['Tipo'].'</td>
+                            <td scope="row">'.$record['CodiceFiscale'].'</td>
+                            <td scope="row">'.$record['PartitaIva'].'</td>
+                            <td scope="row">'.$record['Indirizzo'].'</td>
+                            <td scope="row">'.$record['Telefono'].'</td>
+                            <td scope="row">'.$record['Mail'].'</td>
+                            <td scope="row">'.$record['ScontoPercentuale'].'</td>
+                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" href="clienti.php?scelta=cancellaCliente&Codice='.$record['Codice'].'"><i class="bi bi-trash2-fill"></i></a></td>
+                            </tr>');
                         }
                     }
                     else{
@@ -54,6 +56,7 @@
                     }
                     $db->close();
                     break;
+
                 case "formNuoviClienti":
                     ?>
                     <form>
@@ -83,10 +86,14 @@
                                 <h4>Sconto Percentuale</h4>
                                 <input type="number" class="form-control" id="inputScontoPercentuale" name="inputScontoPercentuale" min="0" max="100" value="0" aria-describedby="inputGroup-sizing-default">
                             </div>
+                            <input type="hidden" name="scelta" value="inserisciNuoviClienti">                                
+                            <button type="submit" class="btn btn-primary">Aggiungi nuovo Cliente</button>
                         </div>
                     </form>
+
                     <?php
                     break;
+
                 case "inserisciNuoviClienti":
                     $tipo = $_REQUEST['inputTipo'];
                     $codiceFiscale = $_REQUEST['inputCodiceFiscale'];
@@ -94,15 +101,38 @@
                     $indirizzo = $_REQUEST['inputIndirizzo'];
                     $telefono = $_REQUEST['inputTelefono'];
                     $mail = $_REQUEST['inputMail'];
-                    $sconto = $telefono = $_REQUEST['inputScontoPercentuale'];
+                    $sconto = $_REQUEST['inputScontoPercentuale'];
 
-                    $db = new mysqli("localhost", "root", "root", "clienti");
+                    $db = new mysqli("localhost", "root", "", "cs05_p73");
 
-                    $query = "INSERT INTO clienti(tipo, codiceFiscale, partitaIva, indirizzo, telefono, mail, sconto) VALUES (?,?,?,?,?,?,?)";
+                    $query = "INSERT INTO clienti(tipo, codiceFiscale, partitaIva, indirizzo, telefono, mail, scontoPercentuale) VALUES (?,?,?,?,?,?,?)";
                     $richiesta = $db->prepare($query);
-                    $richiesta = $db->bind_param("ssssssi", $tipo, $codiceFiscale, $partitaIva, $indirizzo, $telefono, $mail, $sconto);
+                    $richiesta->bind_param("ssssssi", $tipo, $codiceFiscale, $partitaIva, $indirizzo, $telefono, $mail, $sconto);
+                    if($richiesta->execute())
+                        echo('<div class="alert alert-success text-center"><h3>Nuova data inserita correttamente</h3><h5>Verifica in Lista Date Spettacoli</div>');
+                    else
+                        echo('<div class="alert alert-warning text-center"><h3>ERRORE in aggiunta nuova data</h3></div>');
+                    $db->close();
+                    break;
+
+                case "cancellaCliente":
+                    $codice = $_REQUEST['Codice'];
+                    $db = new mysqli("localhost", "root", "", "cs05_p73");
+
+                    $query = "DELETE FROM clienti WHERE Codice=?";
+                    $richiesta = $db->prepare($query);
+                    $richiesta->bind_param("i", $codice);
+                    
+                    if($richiesta->execute())
+                        echo('<div class="alert alert-success text-center"><h3>Data spettacolo cancellata</h3><h5>Verifica in Lista Date Spettacoli</div>');
+                    else
+                        echo('<div class="alert alert-warning text-center"><h3>ERRORE in cancellazione data</h3></div>');
+                    $db->close();
+                    break;
+                
+                    default:
+                        echo('<div class="alert alert-warning text-center"><h3>ERRORE nella scelta</h3></div>');
             }
         ?>
-        <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
-    </body>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>    </body>
 </html>
