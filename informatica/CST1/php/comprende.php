@@ -66,7 +66,7 @@
                     $prezzo;
 
                     $db = new mysqli("localhost", "root", "", "cs05_p73");
-                    $queryPrezzo = "SELECT Prezzo FROM Articoli WHERE CodiceInterno="
+                    $queryPrezzo = "SELECT Prezzo FROM Articoli WHERE CodiceInterno=";
 
                     $query = "INSERT INTO comprende(Articolo, Fattura, AnnoFattura, Quantità, Prezzo) VALUES (?,?,?,?,?)";
 
