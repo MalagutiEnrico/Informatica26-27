@@ -17,7 +17,7 @@
 
             switch($scelta){
                 case "visualizzaOrdini":
-                    $db = new mysqli("localhost", "root", "root", "cs05_p73");
+                    $db = new mysqli("localhost", "root", "", "cs05_p73");
 
                     $query = "SELECT * FROM Ordini";
                     $risultato = $db->query($query);
@@ -27,7 +27,7 @@
                             <table class="table table-striped">
                             <thead><tr>
                             <th scope="col">Numero</th>
-                            <th scope="col">Data Emmisione</th>
+                            <th scope="col">Data Emisione</th>
                             <th scope="col">Stato</th>
                             <th scope="col">Fornitore</th>
                             </thead><tbody>
@@ -35,15 +35,18 @@
                         while($record = $risultato->fetch_assoc()){
                             echo('
                             <tr>
-                            <td scope="row">'.$record['DataEmmisione'].'</td>
+                            <td scope="row">'.$record['Numero'].'</td>
+                            <td scope="row">'.$record['DataEmissione'].'</td>
                             <td scope="row">'.$record['Stato'].'</td>
                             <td scope="row">'.$record['Fornitore'].'</td>
-                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" href="clienti.php?scelta=cancellaFattura&numero='.$record['Numero'].'&anno='.$record['Anno'].'"><i class="bi bi-trash2-fill"></i></a></td>
+                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" id="btnEliminaOrdine" href="ordine.php?scelta=cancellaOrdine&numero='.$record['Numero'].'">Elimina</a></td>
+                            <td class="text-center"><a class="btn btn-outline-warning btn-lg" id="btnVisualizzaInformazioniOrdine" href="contiene.php?scelta=visualizzaInformazioniOrdine&codiceOrdine='.$record['Numero'].'">Visualizza Informazioni</a></td>
+                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" id="btnInserisciInformazioni" href="contiene.php?scelta=formAggiungiArticoliOrdine&codiceOrdine='.$record['Numero'].'">Aggiungi Informazioni</a></td>
                             </tr>');
                         }
                     }
                     else{
-                        echo('Nessun cliente inserito');
+                        echo('Nessun ordine inserito');
                     }
                     $db->close();
                     break;
@@ -51,32 +54,62 @@
                 case "formNuovoOrdine":
                     $db = new mysqli("localhost", "root", "", "cs05_p73");
                     ?>
-                    //form di oglio
+                    <form>
+                        <div class="row">
+                            <div class="col-4">
+                                <h4>Data Emmisione</h4>
+                                <input type="date" class="form-control" id="inputDataEmisione" name="inputDataEmisione" required aria-describedby="inputGroup-sizing-default">
+                            </div>
+                            <div class="col-4">
+                                <h4>Stato</h4>
+                                <select class="form-select" id="inputStato" name="inputStato" aria-describedby="inputGroup-sizing-default">
+                                    <option value="Emesso">Emesso</option>;
+                                    <option value="Consegnato">Consegnato</option>;
+                                </select>
+                            </div>
+                            <div class="col-4">
+                                <h4>Fornitore</h4>
+                                <select class="form-select" id="inputFornitore" name="inputFornitore" aria-describedby="inputGroup-sizing-default">
+                                <?php
+                                    $query = "SELECT PartitaIva FROM Fornitori";
+                                    $risultato = $db->query($query);
+
+                                    while($record = $risultato->fetch_assoc()){
+                                        echo('<option value="'.$record['PartitaIva'].'">'.$record['PartitaIva'].'</option>');
+                                    }
+                                ?>
+                                </select>
+                            </div>
+                            <br /><br />
+                            <input type="hidden" name="scelta" value="inserisciOrdine">
+                            <button type="submit" class="btn btn-primary">Aggiungi nuovo Ordine</button>
+                        </div>
+                    </form>
                     <?php
                     $db->close();
                     break;
                 
                 case "inserisciOrdine":
-                    $dataEmmissione = $_REQUEST['DataEmmisione'];
-                    $stato = $_REQUEST['Stato'];
-                    $fornitore = $_REQUEST['Fornitore'];
+                    $dataEmissione = $_REQUEST['inputDataEmisione'];
+                    $stato = $_REQUEST['inputStato'];
+                    $fornitore = $_REQUEST['inputFornitore'];
 
-                    $db = new mysqli("localhost", "root", "root", "cs05_p73");
-                    $query = "INSERT INTO ordini(DataEmmissione, Stato, Tempo) VALUES (?,?,?)";
+                    $db = new mysqli("localhost", "root", "", "cs05_p73");
+                    $query = "INSERT INTO ordini(DataEmissione, Stato, Fornitore) VALUES (?,?,?)";
 
                     $richiesta = $db->prepare($query);
-                    $richiesta->bind_param("iss", $dataEmmissione, $stato, $fornitore);
+                    $richiesta->bind_param("sss", $dataEmissione, $stato, $fornitore);
                     if($richiesta->execute())
-                        echo('<div class="alert alert-success text-center"><h3>Nuova data inserita correttamente</h3><h5>Verifica in Lista Date Spettacoli</div>');
+                        echo('<div class="alert alert-success text-center"><h3>Nuovo Fornitore inserito Correttamente</h3></div>');
                     else
-                        echo('<div class="alert alert-warning text-center"><h3>ERRORE in aggiunta nuova data</h3></div>');
+                        echo('<div class="alert alert-warning text-center"><h3>ERRORE in aggiunta nuovo fornitore</h3></div>');
                     $db->close();
                     break;
                 
                 case "cancellaOrdine":
-                    $numero = $_REQUEST['numero'];
+                    $codice = $_REQUEST['numero'];
 
-                    $db = new mysqli("localhost", "root", "root", "cs05_p73");
+                    $db = new mysqli("localhost", "root", "", "cs05_p73");
                     $query = "DELETE FROM ordini WHERE Numero=?";
                     $richiesta = $db->prepare($query);
                     $richiesta->bind_param("i", $codice);

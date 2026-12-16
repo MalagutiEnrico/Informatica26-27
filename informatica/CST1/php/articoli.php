@@ -50,7 +50,7 @@
                             <td scope="row">'.$record['ScortaMinima'].'</td>
                             <td scope="row">'.$record['Scaffale'].'</td>
                             <td scope="row">'.$record['Ripiano'].'</td>
-                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" href="articoli.php?scelta=cancellaArticolo&Codice='.$record['CodiceInterno'].'"><i class="bi bi-trash2-fill"></i></a></td>
+                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" href="articoli.php?scelta=eliminaArticolo&Codice='.$record['CodiceInterno'].'">Elimina</a></td>
                             </tr>');
                         }
                     }
@@ -60,8 +60,44 @@
                     $db->close();
                     break;
 
-                case "formNuoviArticoli":
-                    //form di oglio
+                case "formNuovoArticolo":
+                    ?>
+                    <form>
+                        <div class="row">
+                            <div class="col-4">
+                                <h4>Codice OE</h4>
+                                <input type="text" class="form-control" id="inputCodiceOE" name="inputCodiceOE" maxlength="30" required aria-describedby="inputGroup-sizing-default">
+                                <br /><br />
+                                <h4>Descrizione</h4>
+                                <input type="text" class="form-control" id="inputDescrizione" name="inputDescrizione" maxlength="100" required aria-describedby="inputGroup-sizing-default">
+                                <br /><br />
+                            </div>
+                            <div class="col-4">
+                                <h4>Marca</h4>
+                                <input type="text" class="form-control" id="inputMarca" name="inputMarca" maxlength="30" required aria-describedby="inputGroup-sizing-default">
+                                <br /><br />
+                                <h4>Prezzo</h4>
+                                <input type="number" class="form-control" id="inputPrezzo" name="inputPrezzo" min="0" step="0.01" required aria-describedby="inputGroup-sizing-default">
+                                <br /><br />
+                                <h4>Quantita</h4>
+                                <input type="number" class="form-control" id="inputQuantita" name="inputQuantita" min="0" step="1" required aria-describedby="inputGroup-sizing-default">
+                                <br /><br />
+                            </div>
+                            <div class="col-4">
+                                <h4>Scorta Minima</h4>
+                                <input type="number" class="form-control" id="inputScortaMinima" name="inputScortaMinima" min="0" step="1" required aria-describedby="inputGroup-sizing-default">
+                                <br /><br />
+                                <h4>Scaffale</h4>
+                                <input type="text" class="form-control" id="inputScaffale" name="inputScaffale" maxlength="30" required aria-describedby="inputGroup-sizing-default">
+                                <br /><br />
+                                <h4>Ripiano</h4>
+                                <input type="text" class="form-control" id="inputRipiano" name="inputRipiano" maxlength="30" required aria-describedby="inputGroup-sizing-default">
+                            </div>
+                            <input type="hidden" name="scelta" value="inserisciArticoli">
+                            <button type="submit" class="btn btn-primary">Aggiungi nuovo Articolo</button>
+                        </div>
+                    </form>
+                    <?php
                     break;
 
                 case "inserisciArticoli":
@@ -72,27 +108,21 @@
                     $quantita = $_REQUEST['inputQuantita'];
                     $scortaMinima = $_REQUEST['inputScortaMinima'];
                     $scaffale = $_REQUEST['inputScaffale'];
-                    $tipo = $_REQUEST['inputTipo'];
-                    $codiceFiscale = $_REQUEST['inputCodiceFiscale'];
-                    $partitaIva = $_REQUEST['inputPartitaIva'];
-                    $indirizzo = $_REQUEST['inputIndirizzo'];
-                    $telefono = $_REQUEST['inputTelefono'];
-                    $mail = $_REQUEST['inputMail'];
                     $ripiano = $_REQUEST['inputRipiano'];
 
-                    $query = "INSERT INTO articoli(CodiceOE, Descrizione, Marca, Prezzo, Quantita, ScortaMinima, Scaffale, Ripiano) VALUES (?,?,?,?,?,?,?,?)"
-                    $richiesta = db->prepare($query);
-                    $richiesta = bind_param("sssdiiss", $codiceOE, $descrizione, $marca, $prezzo, $quantita, $scortaMinima, $scaffale, $ripiano);
-                    if($richiesta->execute()){
-                        echo('<div class="alert alert-success text-center"><h3>Nuova data inserita correttamente</h3><h5>Verifica in Lista Date Spettacoli</div>');
+                    $db = new mysqli("localhost", "root", "", "cs05_p73");
+                    $query = "INSERT INTO articoli(CodiceOE, Descrizione, Marca, Prezzo, Quantita, ScortaMinima, Scaffale, Ripiano) VALUES (?,?,?,?,?,?,?,?)";
+                    $richiesta = $db->prepare($query);
+                    $richiesta->bind_param("sssdiiss", $codiceOE, $descrizione, $marca, $prezzo, $quantita, $scortaMinima, $scaffale, $ripiano);
+                    if($richiesta->execute())
+                        echo('<div class="alert alert-success text-center"><h3>Nuovo articolo inserito correttamente</h3></div>');
                     else
-                        echo('<div class="alert alert-warning text-center"><h3>ERRORE in aggiunta nuova data</h3></div>');
+                        echo('<div class="alert alert-warning text-center"><h3>ERRORE in aggiunta nuovo articolo</h3></div>');
                     $db->close();
-                    }
                     break;
 
                 case "eliminaArticolo":
-                    $codice = $_REQUEST['Codice']
+                    $codice = $_REQUEST['Codice'];
                     $db = new mysqli("localhost", "root", "", "cs05_p73");
 
                     $query = "DELETE FROM articoli WHERE CodiceInterno=?";
@@ -100,9 +130,9 @@
                     $richiesta->bind_param("i", $codice);
                     
                     if($richiesta->execute())
-                        echo('<div class="alert alert-success text-center"><h3>Data spettacolo cancellata</h3><h5>Verifica in Lista Date Spettacoli</div>');
+                        echo('<div class="alert alert-success text-center"><h3>Articolo Cancellato</h3></div>');
                     else
-                        echo('<div class="alert alert-warning text-center"><h3>ERRORE in cancellazione data</h3></div>');
+                        echo('<div class="alert alert-warning text-center"><h3>ERRORE in eliminazione articolo</h3></div>');
                     $db->close();
                     break;
             }

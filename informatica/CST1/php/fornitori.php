@@ -41,18 +41,43 @@
                             <td scope="row">'.$record['Indirizzo'].'</td>
                             <td scope="row">'.$record['Telefono'].'</td>
                             <td scope="row">'.$record['Mail'].'</td>
-                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" href="fornitori.php?scelta=cancellaFornitore&partitaIva='.$record['PartitaIva'].'"><i class="bi bi-trash2-fill"></i></a></td>
+                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" href="fornitori.php?scelta=cancellaFornitore&partitaIva='.$record['PartitaIva'].'">Elimina</a></td>
                             </tr>');
                         }
                     }
                     else{
-                        echo('Nessun cliente inserito');
+                        echo('Nessun Fornitore inserito');
                     }
                     $db->close();
                     break;
 
                 case "formNuovoFornitore":
-                    //form di oglio
+                    ?>
+                    <form>
+                        <div class="row">
+                            <div class="col-6">
+                                <h4>Partita Iva</h4>
+                                <input type="text" class="form-control" id="inputPartitaIva" name="inputPartitaIva" required aria-describedby="inputGroup-sizing-default">
+                                <br /><br />
+                                <h4>Ragione Sociale</h4>
+                                <input type="text" class="form-control" id="inputRagioneSociale" name="inputRagioneSociale" required aria-describedby="inputGroup-sizing-default">
+                            </div>
+                            <div class="col-6">
+                                <h4>Indirizzo</h4>
+                                <input type="text" class="form-control" id="inputIndirizzo" name="inputIndirizzo" required aria-describedby="inputGroup-sizing-default">
+                                <br /><br />
+                                <h4>Telefono</h4>
+                                <input type="text" class="form-control" id="inputTelefono" name="inputTelefono" required aria-describedby="inputGroup-sizing-default">
+                                <br /><br />
+                                <h4>Mail</h4>
+                                <input type="text" class="form-control" id="inputMail" name="inputMail" required aria-describedby="inputGroup-sizing-default">
+                            </div>
+                            <br /><br />
+                            <input type="hidden" name="scelta" value="inserisciFornitore">
+                            <button type="submit" class="btn btn-primary">Aggiungi nuovo Fornitore</button>
+                        </div>
+                    </form>
+                    <?php
                     break;
 
                 case "inserisciFornitore":
@@ -68,9 +93,9 @@
                     $richiesta = $db->prepare($query);
                     $richiesta->bind_param("sssss", $partitaIva, $ragioneSociale, $indirizzo, $telefono, $mail);
                     if($richiesta->execute())
-                        echo('<div class="alert alert-success text-center"><h3>Nuova data inserita correttamente</h3><h5>Verifica in Lista Date Spettacoli</div>');
+                        echo('<div class="alert alert-success text-center"><h3>Fornitore inserito correttamente</h3></div>');
                     else
-                        echo('<div class="alert alert-warning text-center"><h3>ERRORE in aggiunta nuova data</h3></div>');
+                        echo('<div class="alert alert-warning text-center"><h3>ERRORE in aggiunta nuovo fornitore</h3></div>');
                     $db->close();
                     break;
 

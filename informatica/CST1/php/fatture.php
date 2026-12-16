@@ -39,7 +39,9 @@
                             <td scope="row">'.$record['Anno'].'</td>
                             <td scope="row">'.$record['DataOra'].'</td>
                             <td scope="row">'.$record['CodiceCliente'].'</td>
-                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" href="clienti.php?scelta=cancellaFattura&numero='.$record['Numero'].'&anno='.$record['Anno'].'"><i class="bi bi-trash2-fill"></i></a></td>
+                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" id="btnEliminaInformazioniFattura" href="fatture.php?scelta=cancellaFattura&numero='.$record['Numero'].'&anno='.$record['Anno'].'">Elimina</a></td>
+                            <td class="text-center"><a class="btn btn-outline-warning btn-lg" id="btnVisualizzaInformazioniFattura" href="comprende.php?scelta=visualizzaInformazioniFattura&numero='.$record['Numero'].'&anno='.$record['Anno'].'">Visualizza</a></td>
+                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" id="btnInserisciInformazioniFattura" href="comprende.php?scelta=formAggiungiInformazioniFattura&numero='.$record['Numero'].'&anno='.$record['Anno'].'">Aggiungi</a></td>
                             </tr>');
                         }
                     }
@@ -50,7 +52,7 @@
                     break;
 
                 case "formNuovaFattura":
-                    $db = new mysqli("localhost", "root", "root", "cs05_p73");
+                    $db = new mysqli("localhost", "root", "", "cs05_p73");
                     ?>
                     <form>
                         <div class="row">
