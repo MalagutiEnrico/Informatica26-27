@@ -101,14 +101,21 @@
 
                 case "eliminaFornitore":
                     $partitaIva = $_REQUEST['PartitaIva'];
-                    $db = new mysqli("localhost", "root", "", "cs05_p73");
 
-                    $query = "DELETE FROM clienti WHERE PartitaIva=?";
-                    $richiesta = $db->prepare($query);
-                    $richiesta->bind_param("i", $partitaIva);
-                    
-                    if($richiesta->execute())
-                        echo('<div class="alert alert-success text-center"><h3>Data spettacolo cancellata</h3><h5>Verifica in Lista Date Spettacoli</div>');
+                    $db = new mysqli("localhost", "root", "", "cs05_p73");
+                    $queryPulizia = "DELETE FROM Rifornisce WHERE Fornitore=?";
+                    $richiesta = $db->prepare($queryPulizia);
+                    $richiesta->bind_param("s", $partitaIva);
+                    if($richiesta->execute()){
+                        $query = "DELETE FROM clienti WHERE PartitaIva=?";
+                        $richiesta = $db->prepare($query);
+                        $richiesta->bind_param("s", $partitaIva);
+                        
+                        if($richiesta->execute())
+                            echo('<div class="alert alert-success text-center"><h3>Data spettacolo cancellata</h3><h5>Verifica in Lista Date Spettacoli</div>');
+                        else
+                            echo('<div class="alert alert-warning text-center"><h3>ERRORE in cancellazione data</h3></div>');
+                    }
                     else
                         echo('<div class="alert alert-warning text-center"><h3>ERRORE in cancellazione data</h3></div>');
                     $db->close();

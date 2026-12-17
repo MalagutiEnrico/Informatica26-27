@@ -107,17 +107,28 @@
                     break;
                 
                 case "cancellaOrdine":
-                    $codice = $_REQUEST['numero'];
+                    $numero = $_REQUEST['numero'];
 
                     $db = new mysqli("localhost", "root", "", "cs05_p73");
-                    $query = "DELETE FROM ordini WHERE Numero=?";
-                    $richiesta = $db->prepare($query);
-                    $richiesta->bind_param("i", $codice);
 
-                    if($richiesta->execute())
-                        echo('<div class="alert alert-success text-center"><h3>Ordine Cancellato</h3></div>');
+                    $queryPulizia = "DELETE FROM Contiene WHERE Ordine=?";
+                    $richiesta = $db->prepare($queryPulizia);
+                    $richiesta->bind_param("i", $numero);
+                    if($richiesta->execute()){
+                        $richiesta->close();
+                        $query = "DELETE FROM ordini WHERE Numero=?";
+                        $richiesta = $db->prepare($query);
+                        $richiesta->bind_param("i", $numero);
+
+                        if($richiesta->execute())
+                            echo('<div class="alert alert-success text-center"><h3>Ordine Cancellato</h3></div>');
+                        else
+                            echo('<div class="alert alert-warning text-center"><h3>ERRORE in cancellazione fatture</h3></div>');
+
+                    }
                     else
                         echo('<div class="alert alert-warning text-center"><h3>ERRORE in cancellazione fatture</h3></div>');
+
                     $db->close();
                     break;
                 

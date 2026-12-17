@@ -39,8 +39,8 @@
                             <td scope="row">'.$record['Articolo'].'</td>
                             <td scope="row">'.$record['Quantita'].'</td>
                             <td scope="row">'.$record['Prezzo'].'</td>
-                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" href="clienti.php?scelta=cancellaInformazioniOrdine&ordine='.$record['Ordine'].'&articolo='.$record['Articolo'].'">Elimina</a></td>
-                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" href="clienti.php?scelta=formInserisciInformazioni&ordine='.$record['Ordine'].'&articolo='.$record['Articolo'].'">Aggiungi</a></td>
+                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" href="contiene.php?scelta=cancellaInformazioniOrdine&codiceOrdine='.$record['Ordine'].'&codiceArticolo='.$record['Articolo'].'">Elimina</a></td>
+                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" href="contiene.php?scelta=formAggiungiArticoliOrdine&codiceOrdine='.$record['Ordine'].'">Aggiungi</a></td>
                             </tr>');
                         }
                     }
@@ -58,11 +58,9 @@
                         <div class="row">
                             <div class="col-4">
                                 <h4>Ordine</h4>
-                                <select class="form-select" id="inputCodiceOrdine" name="inputCodiceOrdine" maxlength="20" aria-describedby="inputGroup-sizing-default">
                                 <?php
-                                    echo('<option value="'.$codice.'">'.$codice.'</option>');
+                                    echo('<input class="form-control" type="text" id="inputCodiceOrdine" name="inputCodiceOrdine" value="'.$codice.'" aria-label="Disabled input example" disabled readonly>');
                                 ?>
-                                </select>
                             </div>
                             <div class="col-4">
                                 <h4>Articolo</h4>
@@ -93,27 +91,27 @@
                     $ordine = $_REQUEST['inputCodiceOrdine'];
                     $articolo = $_REQUEST['inputCodiceArticolo'];
                     $quantita = $_REQUEST['inputQuantita'];
-                    $prezzoTotale;
 
                     $db = new mysqli("localhost", "root", "", "cs05_p73");
                     $queryPrezzo = "SELECT Prezzo FROM Articoli WHERE CodiceInterno = $articolo";
-                    $prezzoSingoloArticolo = $db->query($queryPrezzo);
-                    //controlla errore nella moltiplicazione, e fai le prove con database finale (manca solo contiene.php)
-                    $prezzoTotale = ($prezzoSingoloArticolo * $quantita);
+                    $risultato = $db->query($queryPrezzo);
+                    $risultato = $risultato->fetch_assoc();
+                    $prezzoSingoloArticolo = $risultato['Prezzo'];
+                    $prezzoTotale = $prezzoSingoloArticolo * $quantita;
 
                     $queryInserimento = "INSERT INTO Contiene(Ordine, Articolo, Quantita, Prezzo) VALUES (?,?,?,?)";
-                    $richiesta = $db->prepare($query);
+                    $richiesta = $db->prepare($queryInserimento);
                     $richiesta->bind_param("iiii", $ordine, $articolo, $quantita, $prezzoTotale);
                     if($richiesta->execute())
-                        echo('<div class="alert alert-success text-center"><h3>Nuova data inserita correttamente</h3><h5>Verifica in Lista Date Spettacoli</div>');
+                        echo('<div class="alert alert-success text-center"><h3>Informazioni Aggiunte</h3></div>');
                     else
-                        echo('<div class="alert alert-warning text-center"><h3>ERRORE in aggiunta nuova data</h3></div>');
+                        echo('<div class="alert alert-warning text-center"><h3>ERRORE nell\'inserimento delle informazioni</h3></div>');
                     $db->close();
                     break;
                 
                 case "cancellaInformazioniOrdine":
-                    $ordine = $_REQUEST['Ordine'];
-                    $articolo = $_REQUEST['Articolo'];
+                    $ordine = $_REQUEST['codiceOrdine'];
+                    $articolo = $_REQUEST['codiceArticolo'];
 
                     $db = new mysqli("localhost", "root", "", "cs05_p73");
                     $query = "DELETE FROM contiene WHERE Ordine=? AND Articolo=?";

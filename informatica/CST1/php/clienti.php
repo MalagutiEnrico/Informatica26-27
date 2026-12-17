@@ -58,12 +58,12 @@
                     break;
 
                 case "formNuoviClienti":
+                    $db = new mysqli("localhost", "root", "", "cs05_p73");
                     ?>
                     <form>
                         <div class="row">
                             <div class="col-3">
-                                <h4>Tipo</h4>
-                                <input type="text" class="form-control" id="inputTipo" name="inputTipo" maxlength="30" required aria-describedby="inputGroup-sizing-default">
+                <!--qui ci va l'input tezt-->
                                 <br /><br />
                                 <h4>Indirizzo</h4>
                                 <input type="text" class="form-control" id="inputIndirizzo" name="inputIndirizzo" maxlength="30" required aria-describedby="inputGroup-sizing-default">

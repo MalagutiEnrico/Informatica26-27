@@ -17,12 +17,13 @@
 
             switch($scelta){
                 case "visualizzaInformazioniFattura":
+                    $articolo = $_REQUEST['codiceArticolo'];
                     $numero = $_REQUEST['numero'];
                     $anno = $_REQUEST['anno'];
 
                     $db = new mysqli("localhost", "root", "", "cs05_p73");
 
-                    $query = "SELECT * FROM Comprende WHERE Numero=$numero AND anno=$anno";
+                    $query = "SELECT * FROM Comprende WHERE Articolo=$articolo AND Fattura=$numero AND anno=$anno";
                     $risultato = $db->query($query);
 
                     if($risultato->num_rows > 0){
@@ -42,8 +43,8 @@
                             <td scope="row">'.$record['Fattura'].'</td>
                             <td scope="row">'.$record['Quantita'].'</td>
                             <td scope="row">'.$record['Prezzo'].'</td>
-                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" id="btnEliminaInformazioniFattura" href="ordine.php?scelta=cancellaOrdine&numero='.$record['Numero'].'"><i class="bi bi-trash2-fill"></i></a></td>
-                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" id="btnInserisciInformazioniFattura" href="contiene.php?scelta=formAggiungiInformazioniFattura&codiceOrdine='.$record['Ordine'].'"><i class="bi bi-trash2-fill"></i></a></td>
+                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" id="btnEliminaInformazioniFattura" href="comprende.php?scelta=cancellaInformazioniFattura&codiceArticolo='.$record['Articolo'].'&numero='.$record['Numero'].'&anno='.$record['Anno'].'"><i class="bi bi-trash2-fill"></i></a></td>
+                            <td class="text-center"><a class="btn btn-outline-danger btn-lg" id="btnInserisciInformazioniFattura" href="comprende.php?scelta=formAggiungiInformazioniFattura&codiceOrdine='.$record['Ordine'].'"><i class="bi bi-trash2-fill"></i></a></td>
                             </tr>');
                         }
                     }
@@ -54,43 +55,87 @@
                     break;
 
                 case "formAggiungiInformazioniFattura":
+                    $numeroFattura = $_REQUEST['numero'];
+                    $annoFattura = $_REQUEST['anno'];
                     $db = new mysqli("localhost", "root", "", "cs05_p73");
                     ?>
-                    //form di oglio
+                    <form>
+                        <div class="row">
+                            <div class="col-6">
+                                <h4>Numero Fattura</h4>
+                                <select class="form-select" id="inputNumeroFattura" name="inputNumeroFattura" aria-describedby="inputGroup-sizing-default">
+                                <?php
+                                    echo('<option value="'.$numeroFattura.'">'.$numeroFattura.'</option>');
+                                ?>
+                                </select>
+                                <br /><br />
+                                <h4>Anno Fattura</h4>
+                                <select class="form-select" id="inputAnnoFattura" name="inputAnnoFattura" aria-describedby="inputGroup-sizing-default">
+                                <?php
+                                    echo('<option value="'.$annoFattura.'">'.$annoFattura.'</option>');
+                                ?>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <h4>Articolo</h4>
+                                <select class="form-select" id="inputCodiceArticolo" name="inputCodiceArticolo" aria-describedby="inputGroup-sizing-default">
+                                <?php
+                                    $query = "SELECT codiceInterno, CodiceOE FROM articoli";
+                                    $risultato = $db->query($query);
+
+                                    while($record = $risultato->fetch_assoc()){
+                                        echo('<option value="'.$record['codiceInterno'].'">'.$record['CodiceOE'].'</option>');
+                                    }
+                                ?>  
+                                </select>
+                                <br /><br />
+                                <h4>Quantita</h4>
+                                <input type="number" id="inputQuantita" name="inputQuantita" min="0" max="1000" required>
+                            </div>
+                            <input type="hidden" name="scelta" value="inserisciInformazioniFattura">                                
+                            <button type="submit" class="btn btn-primary">Aggiungi informazioni</button>
+                        </div>
+                    </form>
                     <?php
                     $db->close();
                     break;
                 
                 case "inserisciInformazioniFattura":
+                    $numeroFattura = $_REQUEST['inputNumeroFattura'];
+                    $annoFattura = $_REQUEST['inputAnnoFattura'];
+                    $codiceArticolo = $_REQUEST['inputCodiceArticolo'];
                     $quantita = $_REQUEST['inputQuantita'];
-                    $prezzo;
 
                     $db = new mysqli("localhost", "root", "", "cs05_p73");
-                    $queryPrezzo = "SELECT Prezzo FROM Articoli WHERE CodiceInterno=";
+                    $queryPrezzo = "SELECT Prezzo FROM Articoli WHERE CodiceInterno=$codiceArticolo";
+                    $risultato = $db->query($query);
+                    $risultato = $risultato->fetch_assoc($risultato);
+                    $prezzoSingoloArticolo = $risultato['Prezzo'];
+                    $prezzoTotale = $prezzoSingoloArticolo * $quantita;
 
-                    $query = "INSERT INTO comprende(Articolo, Fattura, AnnoFattura, Quantità, Prezzo) VALUES (?,?,?,?,?)";
-
+                    $query = "INSERT INTO comprende(Articolo, Fattura, AnnoFattura, Quantita, Prezzo) VALUES (?,?,?,?,?)";
                     $richiesta = $db->prepare($query);
-                    $richiesta->bind_param("iiiid", $dataEmmissione, $stato, $fornitore);
+                    $richiesta->bind_param("iiiid", $codiceArticolo, $numeroFattura, $annoFattura, $quantita, $prezzoTotale);
                     if($richiesta->execute())
-                        echo('<div class="alert alert-success text-center"><h3>Nuova data inserita correttamente</h3><h5>Verifica in Lista Date Spettacoli</div>');
+                        echo('<div class="alert alert-success text-center"><h3>Informazioni inserite correttamente</h3></div>');
                     else
-                        echo('<div class="alert alert-warning text-center"><h3>ERRORE in aggiunta nuova data</h3></div>');
+                        echo('<div class="alert alert-warning text-center"><h3>ERRORE in aggiunta nuove informazioni</h3></div>');
                     $db->close();
                     break;
                 
-                case "cancellaOrdine":
-                    $numero = $_REQUEST['numero'];
+                case "cancellaInformazioniFattura":
+                    $numeroFattura = $_REQUEST['numero'];
+                    $annoFattura = $_REQUEST['anno'];
+                    $codiceArticolo = $_REQUEST['codiceArticolo'];
 
                     $db = new mysqli("localhost", "root", "root", "cs05_p73");
-                    $query = "DELETE FROM ordini WHERE Numero=?";
+                    $query = "DELETE FROM comprende WHERE Articolo=$codiceArticolo AND Fattura=$numeroFattura AND AnnoFattura=$annoFattura";
                     $richiesta = $db->prepare($query);
-                    $richiesta->bind_param("i", $codice);
 
                     if($richiesta->execute())
-                        echo('<div class="alert alert-success text-center"><h3>Ordine Cancellato</h3></div>');
+                        echo('<div class="alert alert-success text-center"><h3>Informazioni Fattura Cancellate</h3></div>');
                     else
-                        echo('<div class="alert alert-warning text-center"><h3>ERRORE in cancellazione fatture</h3></div>');
+                        echo('<div class="alert alert-warning text-center"><h3>ERRORE in cancellazione informazioni</h3></div>');
                     $db->close();
                     break;
                 

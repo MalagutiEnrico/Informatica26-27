@@ -110,12 +110,20 @@
                     $anno = $_REQUEST['anno'];
 
                     $db = new mysqli("localhost", "root", "root", "cs05_p73");
-                    $query = "DELETE FROM fatture WHERE Numero=? AND Anno=?";
-                    $richiesta = $db->prepare($query);
-                    $richiesta->bind_param("ii", $codice, $anno);
 
-                    if($richiesta->execute())
-                        echo('<div class="alert alert-success text-center"><h3>Fattura Cancellata</h3></div>');
+                    $queryPulizia = "DELETE FROM Comprende WHERE Fattura=? AND AnnoFattura=?";
+                    $richiesta = $db->prepare($queryPulizia);
+                    if($richiesta->execute()){
+                        $richiesta->close();
+                        $query = "DELETE FROM fatture WHERE Numero=? AND Anno=?";
+                        $richiesta = $db->prepare($query);
+                        $richiesta->bind_param("ii", $codice, $anno);
+
+                        if($richiesta->execute())
+                            echo('<div class="alert alert-success text-center"><h3>Fattura Cancellata</h3></div>');
+                        else
+                            echo('<div class="alert alert-warning text-center"><h3>ERRORE in cancellazione fatture</h3></div>');
+                        }
                     else
                         echo('<div class="alert alert-warning text-center"><h3>ERRORE in cancellazione fatture</h3></div>');
                     $db->close();
